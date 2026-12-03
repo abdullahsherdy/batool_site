@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Abdullah Sherdy Academy — Mission 6: Boss Arena</title>
+<style>
+  /* Layout copied from Mission 5 (fourth_task.html); colours come from the shared stylesheets. */
+  *{box-sizing:border-box;}
+  .stage{width:100%; max-width:560px;}
+  .top{margin:0 0 20px;}
+  .top h1{margin:0; font-size:clamp(26px,6vw,36px);}
+  .top p{margin:4px 0 0; font-weight:600; opacity:.75;}
+  .card{border-radius:24px; padding:22px 20px; display:none;}
+  .card.on{display:block;}
+  .tag{display:inline-block; font-weight:800; font-size:13px; border-radius:999px; padding:5px 12px;}
+  .bar{height:12px; border-radius:999px; overflow:hidden; margin:10px 0 14px;}
+  .bar i{display:block; height:100%; width:0; transition:width .3s;}
+  .q{font-size:20px; font-weight:800; line-height:1.4; margin:0 0 6px; white-space:pre-line;}
+  .hint{font-size:15px; padding:4px 0; text-decoration:underline;}
+  .hb,.why{display:none; margin-top:10px; border-radius:14px; padding:12px 14px; font-size:16px; line-height:1.5;}
+  .show{display:block;}
+  .hm + .hm{margin-top:8px;}
+  pre.code{border-radius:14px; padding:12px 14px; margin:8px 0 12px; font-size:16px; line-height:1.6; overflow-x:auto; white-space:pre;}
+  .opt{display:block; width:100%; text-align:left; border:2px solid transparent; border-radius:14px; padding:13px 15px; margin-bottom:10px; font-weight:800; font-size:17px;}
+  .opt.mono,.chip,.multi label{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;}
+  .opt.no{opacity:.75;}
+  .tfrow{display:flex; gap:10px;}
+  .tfrow .opt{text-align:center;}
+  .next{text-align:right; margin-top:14px;}
+  .center{text-align:center;}
+  .chips{display:flex; flex-direction:column; gap:8px; margin:8px 0;}
+  .chip{border:2px solid #dedfd8; font-size:15px; padding:9px 12px; font-weight:700; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere;}
+  .chip:disabled{opacity:.3;}
+  .small{font-size:14px; padding:7px 12px;}
+  .scorebar{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;}
+  .chipscore{border-radius:999px; padding:3px 12px; font-weight:800; font-size:17px;}
+  .worth{font-size:13px; font-weight:800; opacity:.6; margin:0 0 2px;}
+  input.tin{width:100%; font-size:17px; font-weight:700; padding:13px 14px; border:2px solid #dedfd8; border-radius:14px;}
+  input.tin:disabled{opacity:.8;}
+  .multi{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+  .multi label{flex:0 0 70px; font-weight:700;}
+  .multi input{flex:1; min-width:0;}
+  .big{font-size:28px; font-weight:700; margin:4px 0;}
+  .recap{text-align:left; margin:14px auto; padding-left:22px; max-width:400px; line-height:1.7;}
+  .nova{text-align:left;}
+  .ends{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;}
+  .ends a{display:inline-flex; align-items:center; min-height:44px; padding:0 18px; font-weight:600;}
+</style>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="playful.css">
+<link rel="stylesheet" href="mission-navigation.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to lesson</a>
+<nav class="mission-navigation" aria-label="Studio navigation"><a href="index.html#missions">Back to missions</a></nav>
+<main class="stage" id="main">
+  <header class="top">
+    <h1>Mission 6: Boss Arena</h1>
+    <p>Abdullah Sherdy Academy</p><p>Bonus: Hard · Optional · About 25 minutes</p>
+  </header>
+
+  <div class="card on" id="quiz">
+    <div class="scorebar">
+      <span class="tag" id="lvl"></span>
+      <span class="chipscore" id="score"></span>
+    </div>
+    <div class="bar"><i id="fill"></i></div>
+    <p class="q" id="qt"></p>
+    <div class="worth" id="worth"></div>
+    <button class="hint" id="hintBtn">Hint 1</button>
+    <div class="hb" id="hb"></div>
+    <div id="area" style="margin-top:10px"></div>
+    <div class="why" id="why" role="status" aria-live="polite"></div>
+    <div class="next"><button id="next" disabled>Next</button></div>
+  </div>
+
+  <div class="card center" id="done">
+    <h2 style="margin:0">Boss Arena Cleared!</h2>
+    <p style="margin:0">Abdullah Sherdy Academy</p>
+    <div class="big" id="sparks"></div>
+    <div><b id="rank"></b></div>
+    <div>Spark Badge: <b>Boss Arena</b></div>
+    <ul class="recap"><li>&lt; or &lt;=: the edge matters</li><li>Strictest question first</li><li>and = both, or = one, not = flip</li><li>Write a full question on each side</li><li>input() gives text: use int()</li><li>Separate if = separate chains</li></ul>
+    <div class="why show good nova"><b>Nova says:</b> Hard level done! Which question was the trickiest? Tell me next session. Asking earns a Spark!</div>
+    <div class="ends">
+      <button id="again">Play again</button>
+      <a href="index.html#missions">Back to missions</a>
+    </div>
+  </div>
+</main>
+<script>
+const LV = ["Edge Hunters","Order Detective","Logic Lab","Write It!","Boss Arena"];
+const Q = [
+  {
+    "l": 0,
+    "t": "mc",
+    "q": "age = 13. What is the price?",
+    "h": [
+      "Check the first question that is True.",
+      "13 < 13 is False. 13 < 65 is True."
+    ],
+    "w": "13 < 13 is False, so the next condition wins.",
+    "tm": {
+      "20": "13 < 13 is False. 13 is NOT smaller than 13."
+    },
+    "code": "if age < 5:\n    price = 0\nelif age < 13:\n    price = 20\nelif age < 65:\n    price = 50\nelse:\n    price = 30",
+    "o": [
+      "0",
+      "20",
+      "50",
+      "30"
+    ],
+    "a": 2,
+    "m": [
+      "The first condition is False.",
+      "13 < 13 is False. 13 is NOT smaller than 13.",
+      null,
+      "13 < 65 is True first."
+    ]
+  },
+  {
+    "l": 0,
+    "t": "mc",
+    "q": "age = 65. What is the price? Same options",
+    "h": [
+      "Is 65 < 65 True?",
+      "No. So no question said yes."
+    ],
+    "w": "65 < 65 is False, so else runs.",
+    "tm": {
+      "50": "65 < 65 is False, so the else runs."
+    },
+    "code": "if age < 5:\n    price = 0\nelif age < 13:\n    price = 20\nelif age < 65:\n    price = 50\nelse:\n    price = 30",
+    "o": [
+      "0",
+      "20",
+      "50",
+      "30"
+    ],
+    "a": 3,
+    "m": [
+      "65 is not smaller than 5.",
+      "65 is not smaller than 13.",
+      "65 < 65 is False, so the else runs.",
+      null
+    ]
+  },
+  {
+    "l": 0,
+    "t": "type",
+    "q": "What is the biggest whole age that pays 20?",
+    "h": [
+      "The line is age < 13.",
+      "13 is not allowed. One less?"
+    ],
+    "w": "12 is the biggest whole number smaller than 13.",
+    "tm": {
+      "13": "13 < 13 is False.",
+      "20": "That is the price, not the age."
+    },
+    "ans": [
+      "12"
+    ],
+    "ph": "Type your answer",
+    "code": "if age < 5:\n    price = 0\nelif age < 13:\n    price = 20\nelif age < 65:\n    price = 50\nelse:\n    price = 30"
+  },
+  {
+    "l": 0,
+    "t": "mc",
+    "q": "The first line becomes if age <= 5: (instead of age < 5). What does age = 5 pay now?",
+    "h": [
+      "What does <= mean?",
+      "smaller OR equal. Is 5 <= 5 True?"
+    ],
+    "w": "The equal sign includes age 5.",
+    "tm": {
+      "20": "Before, 5 paid 20. Now 5 <= 5 is True, so it pays 0."
+    },
+    "code": "if age <= 5:\n    price = 0\nelif age < 13:\n    price = 20\nelif age < 65:\n    price = 50\nelse:\n    price = 30",
+    "o": [
+      "0",
+      "20",
+      "50",
+      "30"
+    ],
+    "a": 0,
+    "m": [
+      null,
+      "Now 5 <= 5 is True, so it pays 0.",
+      "The first condition is True.",
+      "The first condition is True."
+    ]
+  },
+  {
+    "l": 1,
+    "t": "mc",
+    "q": "Which ranks can NEVER print?",
+    "h": [
+      "Try score = 70. Which line is True first?",
+      "Every score of 50 or more stops at the first line."
+    ],
+    "w": "The first branch catches every score of 50 or more.",
+    "tm": {
+      "Only Lab Legend": "70 >= 50 is True first, so Master is blocked too.",
+      "None": "The first line catches every score 50 or more."
+    },
+    "code": "if score >= 50:\n    print(\"Code Cadet\")\nelif score >= 70:\n    print(\"Circuit Master\")\nelif score >= 90:\n    print(\"Lab Legend\")\nelse:\n    print(\"Rookie Inventor\")",
+    "o": [
+      "Only Lab Legend",
+      "Circuit Master and Lab Legend",
+      "Rookie Inventor",
+      "None"
+    ],
+    "a": 1,
+    "m": [
+      "70 >= 50 is True first, so Master is blocked too.",
+      null,
+      "Scores under 50 reach else.",
+      "The first line catches every score 50 or more."
+    ]
+  },
+  {
+    "l": 1,
+    "t": "type",
+    "q": "score = 100. What prints?",
+    "h": [
+      "Start at the top.",
+      "100 >= 50 is True."
+    ],
+    "w": "100 >= 50 is True first.",
+    "tm": {
+      "lab legend": "That line is never reached."
+    },
+    "ans": [
+      "code cadet",
+      "cadet"
+    ],
+    "ph": "Type your answer",
+    "code": "if score >= 50:\n    print(\"Code Cadet\")\nelif score >= 70:\n    print(\"Circuit Master\")\nelif score >= 90:\n    print(\"Lab Legend\")\nelse:\n    print(\"Rookie Inventor\")"
+  },
+  {
+    "l": 1,
+    "t": "order",
+    "q": "Build the program. Tap the lines in order. One line is a trap!",
+    "h": [
+      "First line is Input. Strictest question next.",
+      "Check the symbol: = puts a value in a box."
+    ],
+    "w": "Input first, then check the highest number first.",
+    "tm": {
+      "Distractor": "= is not a question. == asks, = stores."
+    },
+    "bad": "elif coins = 10:",
+    "steps": [
+      "coins = int(input(\"Coins? \"))",
+      "if coins >= 100:",
+      "    print(\"Gold\")",
+      "elif coins >= 50:",
+      "    print(\"Silver\")",
+      "elif coins >= 10:",
+      "    print(\"Bronze\")",
+      "else:",
+      "    print(\"None\")"
+    ],
+    "show": [
+      3,
+      9,
+      6,
+      0,
+      8,
+      2,
+      5,
+      1,
+      7,
+      4
+    ],
+    "bm": "= is not a question. == asks, = stores.",
+    "om": "Strictest question first."
+  },
+  {
+    "l": 1,
+    "t": "mc",
+    "q": "How do you fix the broken ladder from Q5?",
+    "h": [
+      "Strict question first.",
+      "Highest score on top."
+    ],
+    "w": "The highest score must be checked first.",
+    "tm": {
+      "Change elif to if": "Then more than one can run. A score of 95 would print three ranks."
+    },
+    "code": "if score >= 50:\n    print(\"Code Cadet\")\nelif score >= 70:\n    print(\"Circuit Master\")\nelif score >= 90:\n    print(\"Lab Legend\")\nelse:\n    print(\"Rookie Inventor\")",
+    "o": [
+      "Put 90, then 70, then 50",
+      "Change every elif to if",
+      "Change >= to >",
+      "Add one more else"
+    ],
+    "a": 0,
+    "m": [
+      null,
+      "Then a score of 95 would print three ranks.",
+      "Order is the problem, not the symbol.",
+      "A chain has only one else."
+    ]
+  },
+  {
+    "l": 2,
+    "t": "tf",
+    "q": "True or False?",
+    "h": [
+      "Check each side alone.",
+      "x > 5 is True, y > 5 is False. and needs both."
+    ],
+    "w": "and needs both sides to be True.",
+    "tm": {
+      "True": "and needs BOTH. y > 5 is False."
+    },
+    "code": "x = 8\ny = 3\n\nx > 5 and y > 5",
+    "o": [
+      "True",
+      "False"
+    ],
+    "a": 1,
+    "m": [
+      "and needs BOTH. y > 5 is False.",
+      "and needs BOTH. y > 5 is False."
+    ]
+  },
+  {
+    "l": 2,
+    "t": "tf",
+    "q": "True or False?",
+    "h": [
+      "or needs only one.",
+      "The x side is True."
+    ],
+    "w": "or needs only one True side.",
+    "tm": {
+      "False": "or is relaxed: one True is enough."
+    },
+    "code": "x = 8\ny = 3\n\nx > 5 or y > 5",
+    "o": [
+      "True",
+      "False"
+    ],
+    "a": 0,
+    "m": [
+      "or needs only one True.",
+      "or needs only one True."
+    ]
+  },
+  {
+    "l": 2,
+    "t": "tf",
+    "q": "True or False?",
+    "h": [
+      "Brackets first.",
+      "(True and True) = True. Then not flips it."
+    ],
+    "w": "not flips True to False.",
+    "tm": {
+      "True": "Inside the brackets is True. not makes it False."
+    },
+    "code": "x = 8\ny = 3\n\nnot (x > 5 and y < 5)",
+    "o": [
+      "True",
+      "False"
+    ],
+    "a": 1,
+    "m": [
+      "Inside the brackets is True. not makes it False.",
+      "Inside the brackets is True. not makes it False."
+    ]
+  },
+  {
+    "l": 2,
+    "t": "mc",
+    "q": "Which expression is True?",
+    "h": [
+      "Work out x % 2 and y % 2 first.",
+      "8 % 2 = 0 and 3 % 2 = 1."
+    ],
+    "w": "8 is even and 3 is odd.",
+    "tm": {
+      "A": "8 % 2 == 1 is False and 3 % 2 == 0 is False. False or False is False.",
+      "D": "Both sides are False."
+    },
+    "code": "x = 8\ny = 3",
+    "o": [
+      "x % 2 == 1 or y % 2 == 0",
+      "x % 2 == 0 and y % 2 == 1",
+      "not (x % 2 == 0)",
+      "x < y or y == 8"
+    ],
+    "a": 1,
+    "m": [
+      "Both sides are False.",
+      null,
+      "x % 2 == 0 is True, so not makes it False.",
+      "Both sides are False."
+    ]
+  },
+  {
+    "l": 3,
+    "t": "type",
+    "q": "Write a condition: n is between 10 and 20, both included.",
+    "h": [
+      "You need two questions joined with and.",
+      "n >= 10 and ..."
+    ],
+    "w": "Both boundaries are included.",
+    "tm": {
+      "Uses or": "or lets almost every number in. Use and."
+    },
+    "ans": [
+      "n >= 10 and n <= 20",
+      "n <= 20 and n >= 10",
+      "10 <= n <= 20"
+    ],
+    "ph": "Condition only",
+    "condition": true
+  },
+  {
+    "l": 3,
+    "t": "type",
+    "q": "Write a condition: n is even and bigger than 100.",
+    "h": [
+      "Even means n % 2 gives 0.",
+      "Join two questions with and."
+    ],
+    "w": "Both conditions must be True.",
+    "tm": {
+      "Uses =": "= stores a value. == asks a question."
+    },
+    "ans": [
+      "n % 2 == 0 and n > 100",
+      "n > 100 and n % 2 == 0"
+    ],
+    "ph": "Condition only",
+    "condition": true
+  },
+  {
+    "l": 3,
+    "t": "mc",
+    "q": "Which one-line condition does the same as this nested code?",
+    "h": [
+      "Nested means BOTH must be True.",
+      "and, with a full question on each side."
+    ],
+    "w": "Nested decisions need both conditions to be True.",
+    "tm": {
+      "A": "or lets 50 in. The nested code does not.",
+      "D": "a > 10 is the opposite."
+    },
+    "code": "if a > 0:\n    if a < 10:\n        print(\"one digit\")",
+    "o": [
+      "if a > 0 or a < 10:",
+      "if a > 0 and a < 10:",
+      "if a > 0 and < 10:",
+      "if a > 0 and a > 10:"
+    ],
+    "a": 1,
+    "m": [
+      "or lets 50 in. The nested code does not.",
+      null,
+      "Each side of and needs its own a.",
+      "a > 10 is the opposite."
+    ]
+  },
+  {
+    "l": 3,
+    "t": "type",
+    "q": "A club needs: age 13 or more AND the person has a card. has_card is True or False. Write the condition.",
+    "h": [
+      "has_card is already True or False.",
+      "You can write has_card alone, or has_card == True."
+    ],
+    "w": "Age 13 is allowed, and a card is needed.",
+    "tm": {
+      "Uses or": "A person needs both, so use and."
+    },
+    "ans": [
+      "age >= 13 and has_card",
+      "age >= 13 and has_card == True",
+      "has_card and age >= 13",
+      "has_card == True and age >= 13"
+    ],
+    "ph": "Condition only",
+    "condition": true
+  },
+  {
+    "l": 4,
+    "t": "multi",
+    "q": "Type the output for (a, b) = (6, 4), (7, 4), (9, 3), (2, 8)",
+    "h": [
+      "First question: a > b ?",
+      "7 and 4: only one number is even."
+    ],
+    "w": "Check the outer condition before the inner conditions.",
+    "tm": {
+      "For (6,4) typing one even": "Both are even, so the first inner question wins."
+    },
+    "code": "a = int(input(\"a? \"))\nb = int(input(\"b? \"))\nif a > b:\n    if a % 2 == 0 and b % 2 == 0:\n        print(\"big even pair\")\n    elif a % 2 == 0 or b % 2 == 0:\n        print(\"one even\")\n    else:\n        print(\"no even\")\nelse:\n    print(\"b wins\")",
+    "parts": [
+      {
+        "lab": "(6, 4)",
+        "ans": "big even pair",
+        "tm": {
+          "one even": "Both are even, so the first inner question wins."
+        },
+        "fallback": null
+      },
+      {
+        "lab": "(7, 4)",
+        "ans": "one even",
+        "tm": {},
+        "fallback": null
+      },
+      {
+        "lab": "(9, 3)",
+        "ans": "no even",
+        "tm": {},
+        "fallback": null
+      },
+      {
+        "lab": "(2, 8)",
+        "ans": "b wins",
+        "tm": {},
+        "fallback": "2 > 8 is False, so the outer else runs."
+      }
+    ]
+  },
+  {
+    "l": 4,
+    "t": "mc",
+    "q": "You type 15. What happens?",
+    "h": [
+      "What does input() always give?",
+      "Text. Can text be compared with a number using >=?"
+    ],
+    "w": "input() gives text. Use int() to read a number.",
+    "tm": {
+      "Teen zone": "input() gives text \"15\", not the number 15. Use int(input(...))."
+    },
+    "code": "age = input(\"Age? \")\nif age >= 13:\n    print(\"Teen zone\")\nelse:\n    print(\"Kid zone\")",
+    "o": [
+      "Teen zone",
+      "TypeError",
+      "Kid zone",
+      "Nothing"
+    ],
+    "a": 1,
+    "m": [
+      "input() gives text \"15\", not the number 15. Use int(input(...)).",
+      null,
+      "Text cannot be compared with a number using >=.",
+      "Python stops with an error before it chooses."
+    ]
+  },
+  {
+    "l": 4,
+    "t": "order",
+    "q": "Build the gate program. Tap the lines in order. One line is a trap!",
+    "h": [
+      "Outer decision first: age.",
+      "The card question lives inside the age >= 13 branch."
+    ],
+    "w": "The card decision belongs inside the age decision.",
+    "tm": {
+      "Distractor": "else never has a question."
+    },
+    "bad": "    else has_card == \"no\":",
+    "steps": [
+      "age = int(input(\"Age? \"))",
+      "if age >= 13:",
+      "    has_card = input(\"Card? \")",
+      "    if has_card == \"yes\":",
+      "        print(\"Welcome\")",
+      "    else:",
+      "        print(\"Get a card\")",
+      "else:",
+      "    print(\"Too young\")"
+    ],
+    "show": [
+      3,
+      9,
+      6,
+      0,
+      8,
+      2,
+      5,
+      1,
+      7,
+      4
+    ],
+    "bm": "else never has a question.",
+    "om": "A question inside a question moves one step right."
+  },
+  {
+    "l": 4,
+    "t": "type",
+    "q": "FINAL BOSS! Double Sparks. Type everything it prints, in order (for example A B).",
+    "h": [
+      "There are two separate chains.",
+      "The first if is alone. The second chain starts at the next if."
+    ],
+    "w": "Two separate if lines can BOTH run. elif only runs when the question above it was False.",
+    "tm": {
+      "a": "The second if is a new chain. It runs too.",
+      "b": "The first if is separate. It runs too.",
+      "a b c": "elif is skipped once B ran."
+    },
+    "ans": [
+      "a b",
+      "a, b",
+      "ab"
+    ],
+    "ph": "Type your answer",
+    "code": "n = 12\nif n % 2 == 0 and n % 3 == 0:\n    print(\"A\")\nif n % 2 == 0:\n    print(\"B\")\nelif n % 3 == 0:\n    print(\"C\")\nelse:\n    print(\"D\")",
+    "boss": true
+  }
+];
+
+const $=id=>document.getElementById(id);
+function mk(tag,cls,txt){const e=document.createElement(tag); if(cls)e.className=cls; if(txt!==undefined)e.textContent=txt; return e;}
+function go(id){["quiz","done"].forEach(x=>$(x).classList.toggle("on",x===id));}
+// trim, lowercase, ignore quotes and spaces
+function norm(s){return s.toLowerCase().replace(/["“”‘’']/g,"").trim().replace(/\s+/g," ").replace(/\s*([<>=!%]+)\s*/g,"$1");}
+
+let i=0,total=0,wrong=0,hints=0,done=false;
+
+// 3 / 2 / 1 Sparks. Boss doubles the normal award. Use the larger hint or retry penalty.
+function worth(){return Math.max(1,3-Math.max(wrong,hints))*(Q[i].boss?2:1);}
+function refreshWorth(){$("worth").textContent="Worth up to "+worth()+" Sparks";}
+
+function show(){
+  const it=Q[i]; wrong=0; hints=0; done=false;
+  $("lvl").textContent="Level "+(it.l+1)+" of "+LV.length+" · "+LV[it.l]+" · Question "+(i+1)+" of "+Q.length;
+  $("fill").style.width=(i/Q.length*100)+"%";
+  $("score").textContent="Sparks: "+total;
+  $("qt").textContent=it.q;
+  $("hb").innerHTML=""; $("hb").classList.remove("show");
+  $("hintBtn").style.display="inline"; $("hintBtn").textContent="Hint 1";
+  $("why").className="why"; $("why").textContent="";
+  $("next").disabled=true; $("next").textContent=i===Q.length-1?"Finish":"Next";
+  refreshWorth();
+  const a=$("area"); a.innerHTML="";
+  if(it.code)a.appendChild(mk("pre","code",it.code));
+  R[it.t](it,a);
+  scrollTo(0,0);
+}
+
+$("hintBtn").onclick=()=>{
+  if(done||hints>=2)return;
+  $("hb").appendChild(mk("div","hm","Hint "+(hints+1)+": "+Q[i].h[hints]));
+  $("hb").classList.add("show"); hints++;
+  refreshWorth();
+  if(hints>=2)$("hintBtn").style.display="none"; else $("hintBtn").textContent="Hint 2";
+};
+$("next").onclick=()=>{i++; i<Q.length?show():finish();};
+$("again").onclick=()=>{i=0; total=0; go("quiz"); show();};
+
+function win(){
+  done=true; const gain=worth(); total+=gain;
+  $("score").textContent="Sparks: "+total;
+  $("why").className="why show good";
+  $("why").textContent="Correct! "+Q[i].w+"  +"+gain+" Sparks";
+  $("next").disabled=false; $("hintBtn").style.display="none"; $("worth").textContent="";
+}
+// A wrong try never locks the question. She can always try again.
+function miss(msg){
+  wrong++; refreshWorth();
+  $("why").className="why show try";
+  $("why").textContent=msg?msg+" Try again!":"Not yet. Try again or use a hint.";
+}
+
+function finish(){
+  $("fill").style.width="100%";
+  $("sparks").textContent=total+" / 63 Sparks";
+  $("rank").textContent="Rank: "+(total>=55?"Lab Legend":total>=40?"Circuit Master":total>=20?"Code Cadet":"Rookie Inventor");
+  go("done"); scrollTo(0,0);
+}
+
+function typed(ph,label){
+  const inp=mk("input","tin"); inp.type="text"; inp.placeholder=ph; inp.autocomplete="off"; inp.autocapitalize="off"; inp.spellcheck=false;
+  inp.setAttribute("autocorrect","off"); inp.setAttribute("aria-label",label);
+  inp.oninput=()=>inp.classList.remove("no");
+  return inp;
+}
+
+function conditionMessage(it,value){
+ if(!it.condition)return;
+ if(/\bor\b/i.test(value))return "Both must be True. Use and.";
+ if(/(?<![<>=!])=(?!=)/.test(value))return "= stores a value. == asks a question.";
+ if(/\band\s*[<>]/i.test(value))return "Each side needs its own variable.";
+ if(/age\s*>\s*13/.test(value))return "13 should be allowed. Use >=.";
+}
+const R={
+  mc(it,a){
+    const w=mk("div",it.t==="tf"?"tfrow":"");
+    it.o.forEach((t,n)=>{const b=mk("button","opt"+(it.mono?" mono":""),t);
+      b.onclick=()=>{if(done)return;
+        if(n===it.a){b.classList.add("ok"); win();}
+        else{b.classList.add("no"); b.disabled=true; miss(it.m[n]);}
+      };
+      w.appendChild(b);});
+    a.appendChild(w);
+  },
+  order(it,a){
+    const got=[], n=it.steps.length, empty="# Your program:";
+    const seq=mk("pre","code",empty), chips=mk("div","chips");
+    const rs=mk("button","secondary small","Start again");
+    const reset=()=>{got.length=0; seq.classList.remove("no"); seq.textContent=empty; [...chips.children].forEach(c=>{if(!c.classList.contains("no"))c.disabled=false;});};
+    it.show.forEach(g=>{const c=mk("button","chip",g===n?it.bad:it.steps[g]);
+      c.onclick=()=>{if(done)return;
+        if(g===n){c.classList.add("no"); c.disabled=true; miss(it.bm); return;}
+        got.push(g); c.disabled=true; seq.classList.remove("no"); seq.textContent=got.map(x=>it.steps[x]).join("\n");
+        if(got.length<n)return;
+        if(got.every((v,k)=>v===k)){seq.classList.add("ok"); win();}
+        else{seq.classList.add("no"); miss(it.om); const q=i; setTimeout(()=>{if(!done&&q===i&&got.length===n)reset();},1800);}
+      };
+      chips.appendChild(c);});
+    rs.onclick=()=>{if(!done)reset();};
+    a.append(chips,seq,rs);
+  },
+  type(it,a){
+    if(it.condition)a.appendChild(mk("p","","Write the condition only, not the whole if line."));
+    const inp=typed(it.ph,"Your answer"), chk=mk("button","","Check"); chk.style.marginTop="10px";
+    const run=()=>{if(done)return; const v=norm(inp.value); if(!v){inp.focus(); return;}
+      if(it.ans.map(norm).includes(v)){inp.classList.add("ok"); inp.disabled=true; chk.disabled=true; win();}
+      else{inp.classList.add("no"); miss(it.tm[v] || conditionMessage(it,inp.value));}
+    };
+    chk.onclick=run; inp.onkeydown=e=>{if(e.key==="Enter")run();};
+    a.append(inp,chk);
+  },
+  multi(it,a){
+    const chk=mk("button","","Check");
+    const run=()=>{if(done)return;
+      const blank=boxes.find(b=>!norm(b.value)); if(blank){blank.focus(); return;}
+      let msg, all=true;
+      boxes.forEach((b,k)=>{const p=it.parts[k], v=norm(b.value), ok=v===norm(p.ans);
+        b.setAttribute("aria-invalid",String(!ok)); b.nextElementSibling.textContent=ok?"Correct":"Try again";
+        b.classList.toggle("ok",ok); b.classList.toggle("no",!ok);
+        if(!ok){all=false; msg=msg||p.tm[v]||p.fallback;}});
+      if(all){boxes.forEach(b=>b.disabled=true); chk.disabled=true; win();}
+      else miss(msg||"The red boxes are not right yet.");
+    };
+    const boxes=it.parts.map((p,k)=>{
+      const row=mk("div","multi"), lab=mk("label","",p.lab), inp=typed("What prints?",p.lab);
+      inp.id="box"+k; lab.htmlFor=inp.id; inp.onkeydown=e=>{if(e.key==="Enter")run();};
+      row.append(lab,inp,mk("span","","")); a.appendChild(row); return inp;});
+    chk.onclick=run; a.appendChild(chk);
+  }
+};
+R.tf=R.mc;
+show();
+</script>
+</body>
+</html>
