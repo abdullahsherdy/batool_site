@@ -5,10 +5,12 @@ const lessons = [
   ['Boxes & Patterns','Look at the sequence and predict what comes next.','Pattern Finder','second_task.html'],
   ['Variables, print & input','Store a value, ask a question, and print the answer.','Variable Builder','third_task.html'],
   ['Operator Powers','Choose operators to calculate and compare values.','Operator Explorer','fourth_task.html'],
-  ['Logic Powers','elif, and / or / not, and nested decisions. 5 levels, about 15 minutes.','Logic Powers','sixth_task.html']
+  ['Logic Powers','elif, and / or / not, and nested decisions. 5 levels, about 15 minutes.','Logic Powers','sixth_task.html'],
+  ['Boss Arena (Bonus: Hard)','20 harder questions on elif, and / or / not and nested decisions. Optional, about 25 minutes.','Boss Arena','sixth_task_plus.html']
 ];
 // Instructor-confirmed completions belong to specific missions, independent of quiz scores.
-const finishedLessons = new Set(['first_task.html','second_task.html','third_task.html','fourth_task.html']);
+const finishedLessons = new Set(['first_task.html','second_task.html','third_task.html','fourth_task.html','sixth_task.html']);
+const confirmedScores = {'sixth_task.html': '48/48 Sparks'};
 const count = lessons.filter(([, , , href]) => finishedLessons.has(href)).length;
 const nextLesson = lessons.find(([, , , href]) => !finishedLessons.has(href));
 el('headline').textContent = 'Welcome back, Batool.';
@@ -41,7 +43,7 @@ lessons.forEach(([name,,badge,href,status],i)=>{
   award.textContent=(done ? 'Badge earned ? ' : 'Skill badge ? ')+badge;
   link.append(award);
   const state=document.createElement('small');
-  state.textContent=done?'Complete':status ?? 'Available';
+  state.textContent=done ? 'Complete'+(confirmedScores[href] ? ' · '+confirmedScores[href] : '') : status ?? 'Available';
   row.append(number,link,state);
   el('list').append(row);
 });
